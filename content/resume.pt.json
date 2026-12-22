@@ -36,35 +36,89 @@
   ],
   "experience": [
     {
-      "company": "Freelance",
-      "role": "Desenvolvedor WordPress",
-      "period": "2020 — presente",
+      "company": "WeJam Digital",
+      "role": "Desenvolvedor front-end",
+      "period": "março de 2021 até hoje",
+      "start": "2021-03",
+      "summary": "Desenvolvimento e evolução de sites para diferentes clientes, principalmente em WordPress.",
       "highlights": [
-        "Sites WordPress customizados com arquitetura CMS flexível (ACF, Gutenberg, Elementor)",
-        "Lojas WooCommerce com catálogos, campos customizados, pagamentos e integrações",
-        "Otimização de performance, SEO técnico e migrações WordPress"
+        "Interfaces responsivas a partir de layouts do Figma, em parceria com designers",
+        "Temas, templates e componentes sob medida, com ACF e Custom Post Types",
+        "Integrações e funcionalidades em PHP e JavaScript, incluindo soluções para WooCommerce",
+        "Performance, SEO técnico e experiência do usuário",
+        "Evolução de projetos existentes, com correção de bugs e melhorias de código"
       ]
     },
     {
-      "company": "Agência / Studio Web",
-      "role": "Desenvolvedor Web WordPress",
-      "period": "2017 — 2020",
-      "highlights": [
-        "Implementação Figma → WordPress com layouts responsivos e editáveis",
-        "Plugins customizados, blocos Gutenberg e integrações REST/AJAX",
-        "Manutenção contínua, suporte e ambientes locais com Docker/WSL"
-      ]
+      "company": "Freelance",
+      "role": "Desenvolvedor WordPress",
+      "period": "2020 até hoje",
+      "start": "2020-01",
+      "summary": "Sites WordPress sob medida, lojas WooCommerce, otimização de performance, SEO técnico e migrações.",
+      "highlights": []
+    },
+    {
+      "company": "Bloomin",
+      "role": "Desenvolvedor web front-end",
+      "period": "outubro de 2019 a março de 2021",
+      "start": "2019-10",
+      "end": "2021-03",
+      "summary": "Construção de sites institucionais, primeiro em PHP e depois também em WordPress.",
+      "highlights": []
+    },
+    {
+      "company": "Agência Motor",
+      "role": "Web designer, estágio",
+      "period": "agosto de 2018 a julho de 2019",
+      "start": "2018-08",
+      "end": "2019-07",
+      "summary": "Desenvolvimento de projetos em HTML, CSS e JavaScript e também em WordPress.",
+      "highlights": []
+    }
+  ],
+  "education": [
+    {
+      "institution": "UNINOVE",
+      "course": "Análise e Desenvolvimento de Sistemas",
+      "period": "2017 a 2019, concluído",
+      "start": "2017-01",
+      "end": "2019-12"
+    },
+    {
+      "institution": "Mastertech",
+      "course": "Cursos de tecnologia e programação",
+      "period": "2018",
+      "start": "2018-01",
+      "end": "2018-12"
     }
   ],
   "projects": [
     {
+      "visual": "tuneup",
+      "confidential": false,
+      "segment": "Do dia a dia · WordPress",
+      "name": "Sites que já existem, mais rápidos e bem cuidados",
+      "description": "É o trabalho que mais faço: assumir um site WordPress que já está no ar, encontrar o que pesa e melhorar a performance. Depois, manter tudo funcionando e evoluindo.",
+      "highlights": [
+        "Melhoria de performance no PageSpeed, revisando imagens, scripts e cache",
+        "Correção de bugs e melhorias no código que já existe",
+        "Manutenção contínua depois da entrega"
+      ],
+      "tags": [
+        "WordPress",
+        "Performance",
+        "Manutenção"
+      ]
+    },
+    {
+      "visual": "compare",
       "segment": "Fintech · Meios de pagamento",
       "name": "Site institucional de uma fintech de pagamentos",
-      "description": "O desafio: transformar o design do Figma em um site rápido e 100% editável pelo time, sem depender de um desenvolvedor a cada mudança. Depois do lançamento, uma rodada de melhorias de SEO e performance.",
+      "description": "O desafio: transformar o design do Figma em um site rápido e 100% editável pelo time, sem depender de um desenvolvedor a cada mudança. Depois do lançamento, melhorei o SEO e a performance com o site já no ar.",
       "highlights": [
         "Tema customizado fiel ao layout do Figma",
         "Conteúdo modelado com ACF para o time editar sem mexer em código",
-        "Boas práticas de SEO técnico e performance aplicadas pós-lançamento"
+        "SEO técnico e performance melhorados com o site em produção"
       ],
       "tags": [
         "WordPress",
@@ -73,40 +127,10 @@
         "SEO",
         "Performance"
       ]
-    },
-    {
-      "segment": "Indústria farmacêutica · Multinacional",
-      "name": "Site institucional de uma farmacêutica global",
-      "description": "O desafio: dar ao time de marketing autonomia para criar e atualizar páginas, com uma estrutura organizada que não vira bagunça conforme o site cresce.",
-      "highlights": [
-        "Páginas montadas no Elementor de forma organizada e reutilizável",
-        "Autonomia para o time de marketing atualizar o conteúdo",
-        "Boas práticas de engenharia do início ao fim"
-      ],
-      "tags": [
-        "WordPress",
-        "Elementor",
-        "Boas práticas"
-      ]
-    },
-    {
-      "segment": "Saúde · Marcas de medicamentos",
-      "name": "Sites de três marcas de medicamentos",
-      "description": "O desafio: sites de produto que precisavam carregar rápido e aparecer bem na busca. Performance e SEO tratados como requisito desde o início, não como ajuste no final.",
-      "highlights": [
-        "Foco em velocidade de carregamento",
-        "Estrutura pensada para SEO desde o início",
-        "Base consistente entre os três sites"
-      ],
-      "tags": [
-        "WordPress",
-        "Performance",
-        "SEO"
-      ]
     }
   ],
   "links": {
-    "website": "https://mms.dev",
+    "website": "https://matheusmendessilva.dev",
     "email": "matheusmendessilva.dev@gmail.com",
     "linkedin": "https://www.linkedin.com/in/matheusmendes22/",
     "github": "https://github.com/MatheusMendessDev",

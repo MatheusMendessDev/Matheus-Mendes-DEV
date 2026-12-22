@@ -6,7 +6,7 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://mms.dev',
+  site: process.env.SITE_URL ?? 'https://www.matheusmendessilva.dev',
   output: 'static',
 
   vite: {

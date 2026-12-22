@@ -13,6 +13,8 @@ const { title, description, lang } = Astro.props;
 const copy = t(lang);
 const homeHref = lang === 'en' ? '/en/' : '/';
 const switchHref = lang === 'en' ? '/' : '/en/';
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(homeHref);
 ---
 
 <!doctype html>
@@ -31,6 +33,15 @@ const switchHref = lang === 'en' ? '/' : '/en/';
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={absolute('/')} />
+    <link rel="alternate" hreflang="en" href={absolute('/en/')} />
+    <link rel="alternate" hreflang="x-default" href={absolute('/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
   </head>
   <body class="min-h-screen bg-white text-ink antialiased">
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:text-forest">
@@ -39,7 +50,7 @@ const switchHref = lang === 'en' ? '/' : '/en/';
     <header class="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-6">
         <a href={homeHref} class="font-title text-lg font-extrabold tracking-tight text-forest">
-          mms<span class="text-lime-hover">.</span>dev
+          matheusmendessilva<span class="text-lime-hover">.</span>dev
         </a>
         <nav class="flex items-center gap-2 text-sm font-medium sm:gap-3">
           <a href={`${homeHref}#projetos`} class="hidden rounded-full px-3 py-2 text-muted hover:bg-mint hover:text-forest sm:inline-flex">

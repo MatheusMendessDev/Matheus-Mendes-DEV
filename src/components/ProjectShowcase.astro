@@ -1,0 +1,707 @@
+---
+/**
+ * Projetos em faixas de tela cheia. Cada case tem uma demonstração própria do que foi
+ * resolvido, desenhada em código: nada aqui reproduz o site ou a marca do cliente.
+ * O campo `visual` no resume.*.json escolhe a demonstração de cada projeto.
+ */
+import { t } from '../lib/i18n';
+import type { Lang, Resume } from '../lib/schemas';
+
+interface Props {
+  lang: Lang;
+  projects: Resume['projects'];
+}
+
+const { lang, projects } = Astro.props;
+const copy = t(lang);
+const demo = copy.projects.demo;
+const improvements = ['images', 'scripts', 'cache'] as const;
+---
+
+<section id="projetos" class="scroll-mt-16 bg-surface">
+  <div class="mx-auto max-w-6xl px-5 pt-16 sm:px-6 md:pt-24">
+    <p class="text-sm font-semibold uppercase tracking-[0.15em] text-forest-soft">{copy.projects.eyebrow}</p>
+    <h2 class="mt-2 text-3xl font-extrabold text-forest md:text-5xl">{copy.projects.title}</h2>
+    <p class="mt-4 max-w-2xl leading-relaxed text-muted">{copy.projects.intro}</p>
+  </div>
+
+  {
+    projects.map((project) => {
+      return (
+        <article class:list={['case', `case-${project.visual ?? 'plain'}`]}>
+          <div class="case-inner mx-auto max-w-6xl px-5 sm:px-6">
+            <div class="case-intro">
+              {project.segment && <p class="case-segment">{project.segment}</p>}
+              <h3 class="case-title">{project.name}</h3>
+              <p class="case-description">{project.description}</p>
+            </div>
+
+            {project.visual === 'tuneup' && (
+              <div class="case-art">
+                <div class="tuneup" data-tuneup>
+                  <div class="tuneup-site" aria-hidden="true">
+                    <div class="tuneup-bar"><i /></div>
+                    <div class="tuneup-page">
+                      <div class="tuneup-nav"><b /><i /><i /><i /></div>
+                      <svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice">
+                        <rect width="600" height="260" fill="#8ec9d6" />
+                        <circle cx="452" cy="78" r="38" fill="#ffd84d" />
+                        <path d="M0 210 150 74l96 88 74-62 280 160H0z" fill="#23480a" />
+                        <path d="M0 226c120-60 230-34 330-8s190 12 270-22v64H0z" fill="#9fe870" />
+                      </svg>
+                      <div class="tuneup-text"><b /><i /><i /></div>
+                    </div>
+                  </div>
+                  <div class="tuneup-list" role="group" aria-label={demo.tuneup.label}>
+                    {improvements.map((item) => (
+                      <button type="button" aria-pressed="true" class={`tuneup-${item}`}>
+                        <span class="tuneup-switch" aria-hidden="true" />
+                        <span>{demo.tuneup[item]}</span>
+                        <span class="tuneup-weight" aria-hidden="true"><i /></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p class="case-hint">{demo.tuneup.hint}</p>
+              </div>
+            )}
+
+            {project.visual === 'compare' && (
+              <div class="case-art">
+                <div class="compare" data-compare>
+                  {(['final', 'design'] as const).map((layer) => (
+                    <div class:list={['page', `page-${layer}`]} aria-hidden="true">
+                      <div class="page-nav"><b /><i /><i /><i /><em /></div>
+                      <div class="page-hero">
+                        <div>
+                          <strong>{demo.compare.headline}</strong>
+                          <span>{demo.compare.text}</span>
+                          <u>{demo.compare.button}</u>
+                        </div>
+                        <div class="page-receipt">
+                          <small>{demo.compare.receipt}</small>
+                          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" /><path d="M14 25l7 7 14-15" /></svg>
+                          <i /><i /><i />
+                        </div>
+                      </div>
+                      <div class="page-row"><i /><i /></div>
+                    </div>
+                  ))}
+                  <span class="compare-tag compare-tag-design" aria-hidden="true">Figma</span>
+                  <span class="compare-tag compare-tag-final" aria-hidden="true">{demo.compare.site}</span>
+                  <span class="compare-line" aria-hidden="true"><span>↔</span></span>
+                  <input type="range" min="0" max="100" value="50" aria-label={demo.compare.label} />
+                </div>
+                <p class="case-hint">{demo.compare.hint}</p>
+              </div>
+            )}
+
+            <div class="case-details">
+              {project.highlights.length > 0 && (
+                <ul class="case-highlights">
+                  {project.highlights.map((h) => <li>{h}</li>)}
+                </ul>
+              )}
+              {project.tags.length > 0 && (
+                <p class="case-tags">
+                  <span class="sr-only">{copy.projects.technologies}: </span>
+                  {project.tags.join(', ')}
+                </p>
+              )}
+              {project.confidential && (
+                <p class="case-confidential">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                  </svg>
+                  {copy.projects.confidential}
+                </p>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })
+  }
+</section>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Executa uma vez, quando a demonstração entra de verdade na tela. */
+  function onceVisible(element: Element, run: () => void) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        run();
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(element);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((compare) => {
+    const range = compare.querySelector('input')!;
+    let touched = false;
+    const set = (value: number) => compare.style.setProperty('--p', String(value / 100));
+    range.addEventListener('input', () => {
+      touched = true;
+      set(range.valueAsNumber);
+    });
+    set(range.valueAsNumber);
+    if (reduced) return;
+
+    // Apresenta o gesto uma vez: a linha percorre o layout e para no meio.
+    onceVisible(compare, () => {
+      const start = performance.now();
+      const step = (now: number) => {
+        if (touched) return;
+        const progress = Math.min((now - start) / 1600, 1);
+        const value = 50 + Math.sin(progress * Math.PI * 2) * 34 * (1 - progress * 0.4);
+        range.value = String(value);
+        set(value);
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-tuneup]').forEach((tuneup) => {
+    const buttons = [...tuneup.querySelectorAll('button')];
+    const press = (button: HTMLButtonElement, on: boolean) => button.setAttribute('aria-pressed', String(on));
+    let touched = false;
+
+    const load = () => {
+      const pending = buttons.filter((button) => button.getAttribute('aria-pressed') !== 'true').length;
+      tuneup.style.setProperty('--load', `${500 + pending * 800}ms`);
+      tuneup.classList.remove('is-loading');
+      void tuneup.offsetWidth; // reinicia a animação CSS
+      tuneup.classList.add('is-loading');
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        touched = true;
+        press(button, button.getAttribute('aria-pressed') !== 'true');
+        load();
+      }),
+    );
+    if (reduced) return;
+
+    // Começa pesado e aplica as três melhorias, até a pessoa assumir o controle.
+    onceVisible(tuneup, () => {
+      if (touched) return;
+      buttons.forEach((button) => press(button, false));
+      load();
+      buttons.forEach((button, i) =>
+        setTimeout(() => {
+          if (touched) return;
+          press(button, true);
+          if (i === buttons.length - 1) load();
+        }, 2900 + i * 450),
+      );
+    });
+  });
+</script>
+
+<style>
+  /* Estrutura das faixas */
+  .case {
+    padding-block: 4rem;
+    color: var(--color-ink);
+  }
+  .case-inner {
+    display: grid;
+    gap: 2rem;
+  }
+  .case-inner > * {
+    min-width: 0;
+  }
+  .case-segment {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-forest-soft);
+  }
+  .case-title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-wrap: balance;
+    color: var(--color-forest);
+  }
+  .case-description {
+    margin-top: 1.1rem;
+    max-width: 36rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  .case-highlights {
+    display: grid;
+    line-height: 1.5;
+  }
+  .case-highlights li {
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .case-tags {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-forest-soft);
+  }
+  .case-confidential {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-subtle);
+  }
+  .case-confidential svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .case-hint {
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    color: var(--color-subtle);
+  }
+
+  .case-compare {
+    background: var(--color-mint-strong);
+  }
+  .case-compare :is(.case-hint, .case-confidential) {
+    color: var(--color-muted);
+  }
+  .case-compare :is(.case-highlights li, .case-tags) {
+    border-color: rgb(22 51 0 / 0.2);
+  }
+
+  @media (min-width: 1024px) {
+    .case-tuneup .case-inner {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 4rem;
+    }
+    .case-tuneup .case-art {
+      grid-area: 1 / 1 / span 2;
+      align-self: center;
+    }
+    .case-tuneup :is(.case-intro, .case-details) {
+      grid-column: 2;
+    }
+    .case {
+      padding-block: 6.5rem;
+    }
+    .case-compare .case-inner {
+      grid-template-columns: 5fr 7fr;
+      column-gap: 4rem;
+    }
+    .case-compare .case-inner {
+      grid-template-rows: auto 1fr;
+    }
+    .case-compare .case-art {
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+    .case-compare .case-art {
+      grid-column: 2;
+    }
+  }
+
+  /* Um site que já existe, ficando mais leve */
+  .tuneup {
+    --load: 500ms;
+  }
+  .tuneup-site {
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 24px 60px -24px rgb(22 51 0 / 0.35);
+  }
+  .tuneup-bar {
+    height: 0.4rem;
+    background: var(--color-line);
+  }
+  .tuneup-bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-forest);
+    transform-origin: left;
+  }
+  .tuneup-page {
+    padding: 1rem 1.25rem 1.5rem;
+  }
+  .tuneup-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .tuneup-nav b {
+    width: 5rem;
+    height: 1rem;
+    margin-right: auto;
+    border-radius: 1rem;
+    background: var(--color-forest);
+  }
+  .tuneup-nav i {
+    width: 2.25rem;
+    height: 0.4rem;
+    border-radius: 1rem;
+    background: var(--color-subtle);
+  }
+  .tuneup-page svg {
+    display: block;
+    width: 100%;
+    height: clamp(9rem, 22vw, 13.5rem);
+    border-radius: 0.5rem;
+  }
+  .tuneup-text {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+  .tuneup-text b {
+    width: 55%;
+    height: 1.2rem;
+    border-radius: 1rem;
+    background: var(--color-forest);
+  }
+  .tuneup-text i {
+    height: 0.5rem;
+    border-radius: 1rem;
+    background: var(--color-line);
+  }
+  .tuneup-text i:last-child {
+    width: 70%;
+  }
+  .is-loading .tuneup-bar i {
+    animation: tuneup-bar var(--load) linear backwards;
+  }
+  .is-loading .tuneup-page > * {
+    animation: tuneup-paint 220ms ease-out calc(var(--load) * 0.3) backwards;
+  }
+  .is-loading .tuneup-page > .tuneup-text {
+    animation-delay: calc(var(--load) * 0.6);
+  }
+  .is-loading .tuneup-page > svg {
+    animation-delay: calc(var(--load) * 0.95);
+  }
+  @keyframes tuneup-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes tuneup-paint {
+    from {
+      opacity: 0.08;
+    }
+  }
+  .tuneup-list {
+    margin-top: 1rem;
+  }
+  .tuneup-list button {
+    display: grid;
+    grid-template-columns: auto 11.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-forest);
+    cursor: pointer;
+  }
+  .tuneup-switch {
+    width: 2.4rem;
+    height: 1.4rem;
+    padding: 0.2rem;
+    border-radius: 1rem;
+    background: #7d827a;
+    transition: background-color 200ms ease;
+  }
+  .tuneup-switch::before {
+    content: '';
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 200ms ease;
+  }
+  [aria-pressed='true'] .tuneup-switch {
+    background: var(--color-forest);
+  }
+  [aria-pressed='true'] .tuneup-switch::before {
+    background: var(--color-lime);
+    transform: translateX(1rem);
+  }
+  .tuneup-list button:hover .tuneup-switch {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+  @media (max-width: 639px) {
+    .tuneup-list button {
+      grid-template-columns: auto 1fr;
+      row-gap: 0.4rem;
+      padding-block: 0.5rem;
+    }
+    .tuneup-weight {
+      grid-column: 1 / -1;
+    }
+  }
+  .tuneup-weight i {
+    --heavy: 1;
+    display: block;
+    height: 0.75rem;
+    border-radius: 0.2rem;
+    background: #c2542d;
+    transform: scaleX(var(--heavy));
+    transform-origin: left;
+    transition:
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 300ms ease;
+  }
+  .tuneup-scripts .tuneup-weight i {
+    --heavy: 0.72;
+  }
+  .tuneup-cache .tuneup-weight i {
+    --heavy: 0.55;
+  }
+  [aria-pressed='true'] .tuneup-weight i {
+    background: var(--color-lime);
+    transform: scaleX(calc(var(--heavy) * 0.25));
+  }
+
+  /* Do Figma ao site */
+  .compare {
+    --p: 0.5;
+    --x: calc(1.375rem + (100% - 2.75rem) * var(--p));
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 24px 60px -24px rgb(22 51 0 / 0.35);
+    container-type: inline-size;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4cqw 5cqw 3rem;
+    font-family: var(--font-family-title);
+  }
+  .page-design {
+    clip-path: inset(0 calc(100% - var(--x)) 0 0);
+    background: #fff radial-gradient(#cfd5c9 1px, transparent 1px) 0 0 / 3cqw 3cqw;
+  }
+  .page-final {
+    background: linear-gradient(var(--color-mint) 70%, #fff 70%);
+  }
+  .page-nav {
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+  }
+  .page-nav b,
+  .page-nav i,
+  .page-nav em {
+    height: 1.4cqw;
+    width: 7cqw;
+    border-radius: 1cqw;
+    background: var(--color-forest);
+    opacity: 0.35;
+  }
+  .page-nav b {
+    height: 3cqw;
+    width: 12cqw;
+    margin-right: auto;
+    opacity: 1;
+  }
+  .page-nav em {
+    height: 5cqw;
+    width: 13cqw;
+    border-radius: 9cqw;
+    opacity: 1;
+  }
+  .page-hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 6cqw;
+  }
+  .page-hero strong {
+    display: block;
+    font-size: 7.2cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-forest);
+  }
+  .page-hero span {
+    display: block;
+    margin-top: 2.5cqw;
+    font-family: var(--font-sans);
+    font-size: 2.5cqw;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+  .page-hero u {
+    display: inline-block;
+    margin-top: 3.5cqw;
+    padding: 2cqw 4cqw;
+    border-radius: 9cqw;
+    font-size: 2.6cqw;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--color-lime);
+    color: var(--color-forest);
+  }
+  .page-receipt {
+    display: grid;
+    justify-items: center;
+    gap: 2cqw;
+    padding: 5cqw 4cqw;
+    border-radius: 3cqw;
+    background: #fff;
+    box-shadow: 0 3cqw 6cqw -2cqw rgb(22 51 0 / 0.3);
+  }
+  .page-receipt small {
+    font-size: 2.6cqw;
+    font-weight: 700;
+    color: var(--color-forest);
+  }
+  .page-receipt svg {
+    width: 13cqw;
+    fill: var(--color-lime);
+    stroke: var(--color-forest);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .page-receipt circle {
+    stroke: none;
+  }
+  .page-receipt i {
+    height: 1.4cqw;
+    width: 100%;
+    border-radius: 1cqw;
+    background: var(--color-line);
+  }
+  .page-receipt i:last-child {
+    width: 60%;
+  }
+  .page-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3cqw;
+    height: 11cqw;
+  }
+  .page-row i {
+    border-radius: 2cqw;
+    background: var(--color-forest);
+  }
+  .page-row i + i {
+    background: var(--color-lime);
+  }
+  /* A mesma página, vista como arquivo de design: só contornos. */
+  .page-design :is(b, i, em, u, .page-receipt) {
+    background: transparent;
+    outline: 1px dashed var(--color-forest-soft);
+    box-shadow: none;
+    opacity: 1;
+  }
+  .page-design strong {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-forest-soft);
+  }
+  .page-design svg {
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .page-design circle {
+    stroke: var(--color-forest);
+  }
+  .compare-tag {
+    position: absolute;
+    bottom: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #fff;
+    color: var(--color-forest);
+  }
+  .compare-tag-design {
+    left: 0.75rem;
+  }
+  .compare-tag-final {
+    right: 0.75rem;
+  }
+  .compare-line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--x);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-forest);
+  }
+  .compare-line span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-forest);
+    color: var(--color-lime);
+    transform: translate(-50%, -50%);
+    transition: scale 150ms ease;
+  }
+  .compare:hover .compare-line span {
+    scale: 1.1;
+  }
+  .compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .compare input::-webkit-slider-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .compare input::-moz-range-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .compare:has(input:focus-visible) .compare-line span {
+    outline: 3px solid #0a5c7a;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-loading :is(.tuneup-bar i, .tuneup-page > *) {
+      animation: none;
+    }
+    .compare-line span,
+    .tuneup-switch,
+    .tuneup-switch::before,
+    .tuneup-weight i {
+      transition: none;
+    }
+  }
+</style>

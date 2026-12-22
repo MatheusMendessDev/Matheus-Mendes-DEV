@@ -1,0 +1,227 @@
+---
+/**
+ * Trajetória em linha do tempo: a barra de cada linha é proporcional ao período.
+ * Dados em `experience` e `education` no resume.*.json.
+ */
+import { t } from '../lib/i18n';
+import type { Lang, Resume } from '../lib/schemas';
+
+interface Props {
+  lang: Lang;
+  experience: Resume['experience'];
+  education: Resume['education'];
+}
+
+const { lang, experience, education } = Astro.props;
+const copy = t(lang);
+
+const now = new Date();
+const today = now.getFullYear() + (now.getMonth() + 1) / 12;
+/** "2021-03" vira 2021,17. O mês final conta inteiro. */
+const toYears = (value: string, monthEnd = false) => {
+  const [year, month] = value.split('-').map(Number);
+  return year + (month - (monthEnd ? 0 : 1)) / 12;
+};
+
+const firstYear = Math.floor(Math.min(...[...experience, ...education].map((item) => toYears(item.start))));
+const lastYear = Math.ceil(today);
+const percent = (years: number) => ((years - firstYear) / (lastYear - firstYear)) * 100;
+const years = Array.from({ length: lastYear - firstYear }, (_, i) => firstYear + i);
+
+const bar = (start: string, end?: string) => {
+  const from = percent(toYears(start));
+  const to = percent(end ? toYears(end, true) : today);
+  return `left:${from.toFixed(2)}%;width:${(to - from).toFixed(2)}%`;
+};
+---
+
+<section id="trajetoria" class="on-dark scroll-mt-16 bg-forest text-white">
+  <div class="path mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24" style={`--years:${years.length}`}>
+    <h2 class="text-3xl font-extrabold md:text-5xl">{copy.sections.experience}</h2>
+    <p class="path-intro">{copy.experience.intro}</p>
+
+    <div class="path-years" aria-hidden="true">
+      {years.map((year) => <span>{year}</span>)}
+    </div>
+
+    <ol>
+      {
+        experience.map((job, i) => (
+          <li class:list={['path-row', i === 0 && 'is-main', !job.end && 'is-current']}>
+            <div class="path-text">
+              <h3>{job.company}</h3>
+              <p class="path-role">{job.role}</p>
+              <p class="path-period">{job.period}</p>
+            </div>
+            <div class="path-track" aria-hidden="true"><i style={bar(job.start, job.end)} /></div>
+            {(job.summary || job.highlights.length > 0) && (
+              <div class="path-more">
+                {job.summary && <p>{job.summary}</p>}
+                {job.highlights.length > 0 && (
+                  <ul>
+                    {job.highlights.map((h) => <li>{h}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="path-subtitle">{copy.experience.education}</h3>
+    <ol>
+      {
+        education.map((item) => (
+          <li class="path-row is-education">
+            <div class="path-text">
+              <h4>{item.institution}</h4>
+              <p class="path-role">{item.course}</p>
+              <p class="path-period">{item.period}</p>
+            </div>
+            <div class="path-track" aria-hidden="true"><i style={bar(item.start, item.end)} /></div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .path-intro {
+    margin-top: 1rem;
+    max-width: 34rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-mint);
+  }
+  .path-years {
+    display: grid;
+    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+    margin-top: 2.5rem;
+    padding-bottom: 0.6rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-mint);
+  }
+  .path-row {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+  }
+  .path-text :is(h3, h4) {
+    font-family: var(--font-family-title);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .is-main .path-text h3 {
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.25rem);
+    color: var(--color-lime);
+  }
+  .is-education .path-text h4 {
+    font-size: 1.2rem;
+  }
+  .path-role {
+    margin-top: 0.4rem;
+    font-weight: 600;
+  }
+  .path-period {
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    color: var(--color-mint);
+  }
+  /* As linhas verticais marcam a virada de cada ano. */
+  .path-track {
+    position: relative;
+    align-self: stretch;
+    min-height: 1.75rem;
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.16) 0 1px,
+      transparent 1px calc(100% / var(--years))
+    );
+  }
+  .path-track i {
+    position: absolute;
+    top: 50%;
+    height: 1rem;
+    margin-top: -0.5rem;
+    border-radius: 0.25rem;
+    background: var(--color-mint-strong);
+    transform-origin: left;
+  }
+  .is-current .path-track i {
+    background: var(--color-lime);
+  }
+  .is-main .path-track i {
+    height: 1.75rem;
+    margin-top: -0.875rem;
+  }
+  .is-education .path-track i {
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    background: transparent;
+    border: 2px solid var(--color-mint-strong);
+  }
+  .path-more > p {
+    line-height: 1.6;
+  }
+  .is-main .path-more > p {
+    font-size: 1.125rem;
+  }
+  .path-more ul {
+    display: grid;
+    gap: 0.75rem 2.5rem;
+    margin-top: 1rem;
+    line-height: 1.55;
+    color: var(--color-mint);
+  }
+  .path-subtitle {
+    margin: 2.5rem 0 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  @media (max-width: 767px) {
+    /* No celular, um ano sim, outro não: os rótulos não se encostam. */
+    .path-years span:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+  @media (min-width: 768px) {
+    .path {
+      --label: 19rem;
+    }
+    .path-years {
+      margin-left: calc(var(--label) + 2rem);
+    }
+    .path-row {
+      grid-template-columns: var(--label) 1fr;
+      gap: 0 2rem;
+    }
+    .path-more {
+      grid-column: 2;
+      margin-top: 1.5rem;
+    }
+    .path-more ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* As barras crescem conforme a rolagem; sem suporte, aparecem completas. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .path-track i {
+        animation: path-grow linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+  @keyframes path-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

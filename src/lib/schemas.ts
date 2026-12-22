@@ -10,11 +10,25 @@ export const AvailabilitySchema = z.object({
   timezone: z.string(),
 });
 
+const YearMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
 export const ExperienceSchema = z.object({
   company: z.string(),
   role: z.string(),
+  /** Texto exibido. `start` e `end` (AAAA-MM) posicionam a barra; sem `end`, é o trabalho atual. */
   period: z.string(),
+  start: YearMonthSchema,
+  end: YearMonthSchema.optional(),
+  summary: z.string().optional(),
   highlights: z.array(z.string()),
+});
+
+export const EducationSchema = z.object({
+  institution: z.string(),
+  course: z.string(),
+  period: z.string(),
+  start: YearMonthSchema,
+  end: YearMonthSchema,
 });
 
 /** Projeto de cliente. Sem nome nem URL do cliente: os cases são anônimos por confidencialidade. */
@@ -25,6 +39,10 @@ export const ProjectSchema = z.object({
   description: z.string(),
   highlights: z.array(z.string()).default([]),
   tags: z.array(z.string()).default([]),
+  /** `false` quando o case descreve um tipo de trabalho, e não um cliente. */
+  confidential: z.boolean().default(true),
+  /** Demonstração exibida ao lado do case (ver ProjectShowcase.astro). */
+  visual: z.enum(['compare', 'tuneup']).optional(),
 });
 
 export const LinksSchema = z.object({
@@ -98,6 +116,7 @@ export const ResumeSchema = z.object({
   skillsDetailed: SkillsDetailedSchema.optional(),
   alsoWorksWith: z.array(z.string()).optional(),
   experience: z.array(ExperienceSchema),
+  education: z.array(EducationSchema),
   projects: z.array(ProjectSchema),
   links: LinksSchema,
 });
