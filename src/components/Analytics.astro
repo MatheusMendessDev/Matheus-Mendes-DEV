@@ -1,0 +1,175 @@
+---
+/**
+ * Google Analytics com consentimento: o script do Google só é baixado depois do "Aceitar".
+ * A escolha fica no navegador do visitante e pode ser mudada pelo link no rodapé.
+ */
+import { t } from '../lib/i18n';
+import type { Lang } from '../lib/schemas';
+import { GA_MEASUREMENT_ID } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  privacyHref: string;
+}
+
+const { lang, privacyHref } = Astro.props;
+const copy = t(lang).cookies;
+---
+
+{
+  GA_MEASUREMENT_ID && (
+    <section class="cookies" data-cookies data-ga={GA_MEASUREMENT_ID} aria-label={copy.label} hidden>
+      <p>
+        {copy.text} <a href={privacyHref}>{copy.more}</a>
+      </p>
+      <div>
+        <button type="button" data-choice="denied">{copy.refuse}</button>
+        <button type="button" data-choice="granted">{copy.accept}</button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  type Choice = 'granted' | 'denied';
+  type GtagWindow = Window & { dataLayer?: unknown[] } & Record<`ga-disable-${string}`, boolean>;
+
+  const KEY = 'cookies-analytics';
+  const banner = document.querySelector<HTMLElement>('[data-cookies]');
+
+  if (banner) {
+    const id = banner.dataset.ga!;
+    const w = window as unknown as GtagWindow;
+    let loaded = false;
+
+    // A tag do Google espera o objeto `arguments`, não um array.
+    function gtag(..._args: unknown[]) {
+      (w.dataLayer ??= []).push(arguments);
+    }
+
+    const read = (): Choice | null => {
+      try {
+        const value = localStorage.getItem(KEY);
+        return value === 'granted' || value === 'denied' ? value : null;
+      } catch {
+        return null;
+      }
+    };
+    const save = (choice: Choice) => {
+      try {
+        localStorage.setItem(KEY, choice);
+      } catch {
+        // Sem armazenamento, a escolha vale só para esta página.
+      }
+    };
+
+    const start = () => {
+      w[`ga-disable-${id}`] = false;
+      if (loaded) return;
+      loaded = true;
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'granted',
+      });
+      gtag('js', new Date());
+      gtag('config', id);
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.append(script);
+    };
+
+    const stop = () => {
+      w[`ga-disable-${id}`] = true;
+      const parts = location.hostname.split('.');
+      const domains = ['', ...parts.slice(0, -1).map((_, i) => `; domain=.${parts.slice(i).join('.')}`)];
+      document.cookie.split('; ').forEach((cookie) => {
+        const name = cookie.split('=')[0];
+        if (!/^_ga(_|$)/.test(name)) return;
+        domains.forEach((domain) => {
+          document.cookie = `${name}=; max-age=0; path=/${domain}`;
+        });
+      });
+    };
+
+    banner.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('[data-choice]');
+      if (!button) return;
+      const choice = button.dataset.choice as Choice;
+      save(choice);
+      banner.hidden = true;
+      if (choice === 'granted') start();
+      else stop();
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-cookies-open]').forEach((opener) => {
+      opener.hidden = false;
+      opener.addEventListener('click', () => {
+        banner.hidden = false;
+        banner.querySelector<HTMLElement>('button')?.focus();
+      });
+    });
+
+    // Cliques de contato: é o que mostra se a visita virou conversa.
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (!link || !loaded) return;
+      const method = link.protocol === 'mailto:' ? 'email' : link.hostname === 'wa.me' ? 'whatsapp' : null;
+      if (method) gtag('event', 'contact_click', { method });
+    });
+
+    const choice = read();
+    if (choice === 'granted') start();
+    else if (!choice) banner.hidden = false;
+  }
+</script>
+
+<style>
+  .cookies {
+    position: fixed;
+    z-index: 50;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    display: grid;
+    gap: 1rem;
+    max-width: 27rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    box-shadow: 0 16px 48px -12px rgb(22 51 0 / 0.4);
+  }
+  .cookies[hidden] {
+    display: none;
+  }
+  .cookies a {
+    font-weight: 600;
+    color: var(--color-forest);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cookies div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  /* Os dois botões têm o mesmo peso: recusar é tão fácil quanto aceitar. */
+  .cookies button {
+    min-height: 2.75rem;
+    border: 2px solid var(--color-forest);
+    border-radius: 9999px;
+    font-weight: 600;
+    color: var(--color-forest);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .cookies button:hover {
+    background: var(--color-mint);
+  }
+</style>

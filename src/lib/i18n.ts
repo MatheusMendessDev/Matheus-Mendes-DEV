@@ -2,6 +2,28 @@ import type { Lang } from './schemas';
 
 export const ui = {
   pt: {
+    cookies: {
+      label: 'Aviso de cookies',
+      text: 'Posso usar cookies do Google Analytics para saber quantas pessoas visitam o site e o que elas veem? Sem o seu ok, nada é medido.',
+      more: 'Saiba mais',
+      refuse: 'Recusar',
+      accept: 'Aceitar',
+      manage: 'Mudar escolha de cookies',
+    },
+    privacy: {
+      title: 'Privacidade',
+      description: 'Este site só mede visitas de quem aceita. Aqui está o que é coletado, para quê e como mudar de ideia.',
+      sections: [
+        { title: 'O que é medido', text: 'Se você aceitar, o Google Analytics registra as páginas vistas, de onde a visita veio, a localização aproximada, o tipo de aparelho e navegador e os cliques nos links, incluindo os de contato. Os recursos de publicidade ficam desligados.' },
+        { title: 'Para quê', text: 'Para entender quantas pessoas visitam o site e o que desperta interesse, e assim melhorar o conteúdo.' },
+        { title: 'Cookies usados', text: 'O Google Analytics cria cookies com nomes que começam com _ga, usados para distinguir um visitante de outro. A sua escolha também fica guardada no navegador, para o aviso não aparecer de novo.' },
+        { title: 'Quem recebe os dados', text: 'Os dados são processados pelo Google, que pode armazená-los fora do Brasil.' },
+        { title: 'Como mudar de ideia', text: 'Use "Mudar escolha de cookies", no fim de qualquer página. Se você recusar, a medição para e os cookies do Google Analytics são apagados deste site.' },
+      ],
+      contact: 'Para perguntar sobre os seus dados ou pedir que sejam apagados, escreva para',
+      google: 'Como o Google usa os dados',
+      googleHref: 'https://policies.google.com/technologies/partner-sites?hl=pt-BR',
+    },
     nav: {
       home: 'Início',
       contact: 'Contato',
@@ -57,6 +79,28 @@ export const ui = {
     switchLang: 'EN',
   },
   en: {
+    cookies: {
+      label: 'Cookie notice',
+      text: 'May I use Google Analytics cookies to learn how many people visit this site and what they look at? Without your OK, nothing is measured.',
+      more: 'Learn more',
+      refuse: 'Decline',
+      accept: 'Accept',
+      manage: 'Change cookie choice',
+    },
+    privacy: {
+      title: 'Privacy',
+      description: 'This site only measures visits from people who accept. Here is what is collected, why, and how to change your mind.',
+      sections: [
+        { title: 'What is measured', text: 'If you accept, Google Analytics records the pages viewed, where the visit came from, approximate location, device and browser type, and clicks on links, including contact links. Advertising features are turned off.' },
+        { title: 'Why', text: 'To understand how many people visit the site and what interests them, and improve the content.' },
+        { title: 'Cookies used', text: 'Google Analytics creates cookies with names starting with _ga, used to tell one visitor from another. Your choice is also stored in the browser, so the notice does not appear again.' },
+        { title: 'Who receives the data', text: 'The data is processed by Google, which may store it outside Brazil.' },
+        { title: 'How to change your mind', text: 'Use "Change cookie choice" at the bottom of any page. If you decline, measurement stops and the Google Analytics cookies are deleted from this site.' },
+      ],
+      contact: 'To ask about your data or request its deletion, write to',
+      google: 'How Google uses data',
+      googleHref: 'https://policies.google.com/technologies/partner-sites?hl=en',
+    },
     nav: {
       home: 'Home',
       contact: 'Contact',
